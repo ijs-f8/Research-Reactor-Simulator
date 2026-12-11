@@ -657,7 +657,7 @@ public:
 				if (!boxConnected) tryConnectingTo(comPorts[i]);
 			}
 		}
-		catch (exception e) {
+		catch (const exception& e) {
 			std::cout << "Exception while reading COM ports!" << std::endl;
 		}
 	}
@@ -684,7 +684,7 @@ public:
 					}
 				}
 			}
-			catch (exception e) {
+			catch (const exception& e) {
 				std::cout << "Exception while reading COM ports!" << std::endl;
 			}
 			lastBoxCheck = now;
@@ -696,7 +696,7 @@ public:
 		try {
 			theBox = new Serial(port.c_str());;
 		}
-		catch (exception e) {
+		catch (const exception& e) {
 			std::cout << "Exception while astablishing connection with " << port << "!" << std::endl;
 		}
 		bool flag = false;
@@ -1176,7 +1176,7 @@ public:
 					try {
 						this->reactor->rods[i]->commandMove((size_t)change);
 					}
-					catch (exception e) {
+					catch (const exception& e) {
 						return false;
 					}
 					return true;
@@ -3249,7 +3249,7 @@ public:
 				}
 			}
 		}
-		catch (exception e) {
+		catch (const exception& e) {
 			cerr << "Index out of bounds: SimulatorGUI.draw" << "\n" << e.what() << endl;
 		}
 
@@ -3666,7 +3666,7 @@ public:
 				return pair<int, int>(minOrder, ++maxOrder);
 			}
 		}
-		catch (exception e) {
+		catch (const exception& e) {
 			cerr << "recalculatePowerExtremes(): error code " << err << endl;
 			isZero.first = true;
 			return pair<int, int>(0, 10);

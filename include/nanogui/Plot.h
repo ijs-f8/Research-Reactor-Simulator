@@ -97,7 +97,7 @@ protected:
 	std::string mOverrideLimitLabels[4] = { "","","","" };
 public:
 	GraphElement() {};
-	~GraphElement() {};
+	virtual ~GraphElement() = default;
 
 	void setColor(Color value) { curveColor = value; }
 	const Color &getColor() { return curveColor; }
@@ -287,7 +287,7 @@ protected:
 	Color mOverFillColor = Color(255, 0, 0, 150);
 public:
 	BezierCurve() {};
-	~BezierCurve() { free(parameters); };
+	~BezierCurve() override = default;
 
 	void setParameter(size_t i, float value) { parameters[i] = value; }
 	float getParameter(size_t i) { return parameters[i]; }

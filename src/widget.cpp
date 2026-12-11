@@ -75,7 +75,7 @@ void Widget::performLayout(NVGcontext *ctx) {
 			}
 		}
 	}
-	catch (std::exception e) {
+	catch (const std::exception& e) {
 		std::cout << "Problem creating layout for: " << mId << std::endl;
 	}
     

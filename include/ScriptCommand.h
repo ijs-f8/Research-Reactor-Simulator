@@ -28,7 +28,8 @@ enum commands {
 	setRegulatingSteps,
 	setCvCoeffC,
 	setCvCoeffPropA,
-	setCvCoeffPropB
+	setCvCoeffPropB,
+	unknownCommand
 };
 
 

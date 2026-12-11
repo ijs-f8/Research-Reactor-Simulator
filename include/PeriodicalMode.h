@@ -27,7 +27,7 @@ protected:
 	double tracker[2] = {0., 0.};
 public:
 	PeriodicalMode(float period_, float amplitude_) { period = period_; amplitude = amplitude_; };
-	~PeriodicalMode() {};
+	virtual ~PeriodicalMode() = default;
 
 	void setPeriod(float value) {
 		time = getPeriodTime() * value;

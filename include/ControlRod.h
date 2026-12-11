@@ -72,7 +72,8 @@ public:
 		}
 		double stepSize = 1. / rod_steps;
 		if (hasData) {
-			delete[] stepData, derivativeTable;
+			delete[] stepData;
+			delete[] derivativeTable;
 			hasData = false;
 		}
 		stepData = new float[rod_steps + 1];
@@ -135,7 +136,7 @@ public:
 		saw = new SawTooth(SIMULATION_MODE_PERIOD_DEFAULT, SIMULATION_MODE_AMPLITUDE_DEFAULT);
 	}
 
-	~ControlRod() { delete sqw; delete sinMode; delete saw; if(hasData) delete [] stepData, derivativeTable; }
+	~ControlRod() { delete sqw; delete sinMode; delete saw; if (hasData) { delete[] stepData; delete[] derivativeTable; } }
 
 	// Sets control rod to initial state
 	void resetRod() {

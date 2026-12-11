@@ -1382,6 +1382,9 @@ void Simulator::doScriptCommands()
 					coefficients.second = stod(i->value);
 					setHeatCpConstants(coefficients);
 					break;
+				default:
+					cerr << "Ignoring unsupported script command \"" << i->strCommand << "\"" << endl;
+					break;
 				}
 				i = scriptCommands.erase(i);
 			}
@@ -1437,7 +1440,7 @@ void Simulator::addPowerExtremes()
 			}
 		}
 	}
-	catch (exception e) {
+	catch (const exception& e) {
 		cerr << "Simulator.recalculatePowerExtremes() error" << endl;
 	}
 }
