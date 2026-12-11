@@ -474,7 +474,7 @@ void Simulator::waterHeatingCycle(double dt)
 	else if (wt_temp > 100.) {
 		waterTemperature = 100.;
 		double Q = (wt_temp - 100.) * waterCapacity;
-		double delta_water_level = (Q / water_vaporization_ethalpy) / (M_PI * std::pow(reactor_vessel_radius, 2.));
+		double delta_water_level = (Q / water_vaporization_ethalpy) / (PI * std::pow(reactor_vessel_radius, 2.));
 		if (!status) waterLevel_delta -= std::max(delta_water_level, -6.); // Limit water level to -6 meters
 	}
 	else {
@@ -490,7 +490,7 @@ double * Simulator::getWaterLevel()
 void Simulator::recalculateDoseRate(double flux)
 {
 	double theta = atan(TANK_RADIUS / WATER_HEIGHT); // maximum angle an outward trajectory can have with the vertical axis
-	flux = flux * pow(theta / M_PI, 2); // phi = phi0 * theta^2 ; probability that neutron is on outward trajectory multiplied with the gross flux
+	flux = flux * pow(theta / PI, 2); // phi = phi0 * theta^2 ; probability that neutron is on outward trajectory multiplied with the gross flux
 	double avgPath = WATER_HEIGHT * sqrt(tan(theta) / theta); // average path length of neutron to surface
 	flux = flux * exp(WATER_ABSORBTION * avgPath); // exponential decrease of flux intensity through water
 	doseRate = flux;
@@ -509,7 +509,7 @@ double Simulator::getFuelCp(double T)
 	// 0.635 cm is inner radius
 	// 38.1  cm is fuel element len.
 	// Geometry data from http://www.rcp.ijs.si/ric/description-s.html
-	const double fuel_volume = (pow(0.5 * 3.556, 2) - pow(0.5 * 0.635, 2)) * M_PI * 38.1 * (float)no_fuel_elements;
+	const double fuel_volume = (pow(0.5 * 3.556, 2) - pow(0.5 * 0.635, 2)) * PI * 38.1 * (float)no_fuel_elements;
 	return fuel_volume * (cp_const_a + T * cp_const_b) * 0.858;
 }
 

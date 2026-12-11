@@ -4,6 +4,12 @@
 */
 #define NOMINMAX
 
+// Must come before Simulator.h, whose "using namespace std" makes std::byte
+// (C++17) clash with the Windows SDK's byte typedef.
+#if defined(_WIN32)
+#include <windows.h>
+#endif
+
 #include <nanogui/screen.h>
 #include <nanogui/window.h>
 #include <nanogui/layout.h>
@@ -29,9 +35,6 @@
 #include <nanogui/pieChart.h>
 #include <nanogui/controlRodDisplay.h>
 #include <nanogui/ReactivityDisplay.h>
-#if defined(_WIN32)
-#include <windows.h>
-#endif
 #include <nanogui/glutil.h>
 #include <string>
 #include <nanogui/nanogui.h>

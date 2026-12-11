@@ -1,9 +1,8 @@
 #pragma once
 #include <deque>
-#define _USE_MATH_DEFINES
 #define INTEGRAL_CURVE_POINTS	10000
 
-#include <math.h>
+#include <cmath>
 #include <PeriodicalMode.h>
 #include <Settings.h>
 

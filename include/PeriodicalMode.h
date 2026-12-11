@@ -1,4 +1,8 @@
 #pragma once
+#include <cstddef>
+#include <cstdint>
+#include <MathConstants.h>
+
 enum SimulationModes : std::uint8_t {
 	None,
 	SquareWaveMode,
@@ -198,7 +202,7 @@ public:
 
 	float getCurrentOffset(float t) override {
 		if(t < 0) t = getPeriodTime();
-		double sinVal = 2. * M_PI * t;
+		double sinVal = 2. * PI * t;
 		switch (mode) {
 		case SineMode::Normal:
 			return (float)(sin(sinVal) * amplitude);
@@ -214,7 +218,7 @@ public:
 
 	float getRelTimeOfPoint(size_t p_i) override { return (p_i + 1) / 499.f; }
 	float getRelOffsetOfPoint(size_t p_i) override {
-		double sinVal = 2. * M_PI * getRelTimeOfPoint(p_i);
+		double sinVal = 2. * PI * getRelTimeOfPoint(p_i);
 		switch (mode) {
 		case SineMode::Normal:
 			return (float)sin(sinVal);
