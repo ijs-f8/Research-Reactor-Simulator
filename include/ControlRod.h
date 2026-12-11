@@ -37,8 +37,8 @@ protected:
 	const float fire_acc = 50.f;
 	bool fireing;
 	float parameters[2] = { 0.f, 1.f };
-	float* stepData;
-	double* derivativeTable;
+	float* stepData = nullptr;
+	double* derivativeTable = nullptr;
 	double scramTime;
 	double timeSinceScram;
 	float positionAtScram;
@@ -79,6 +79,7 @@ public:
 		stepData = new float[rod_steps + 1];
 		derivativeTable = new double[rod_steps + 1];
 		hasData = true;
+		maxIndex = 0; // a stale index could point past the new table
 		stepData[0] = 0.;
 		stepData[rod_steps] = 1.;
 		derivativeTable[0] = 0.f;
@@ -94,7 +95,8 @@ public:
 				maxIndex = (int)i;
 			}
 		}
-		delete[] xPoints, yPoints;
+		delete[] xPoints;
+		delete[] yPoints;
 	}
 
 	size_t maxDerivative() { return (size_t)maxIndex; }

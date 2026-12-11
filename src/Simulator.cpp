@@ -217,14 +217,18 @@ void Simulator::init() {
 }
 
 Simulator::~Simulator() {
-	delete time_;
-	delete reactivity_;
+	delete[] time_;
+	delete[] reactivity_;
 	for(int i = 0; i < 8; i++)
-		delete state_vector_[i];
-	delete xenon_;
-	delete iodine_;
-	delete temperature_;
-	delete rodReactivity_;
+		delete[] state_vector_[i];
+	delete[] xenon_;
+	delete[] iodine_;
+	delete[] temperature_;
+	delete[] rodReactivity_;
+	delete source_sqw;
+	delete source_sinMode;
+	delete source_saw;
+	delete source_none;
 	delete powerExtremes;
 	for (int i = 0; i < NUMBER_OF_CONTROL_RODS; i++) delete rods[i];
 }
@@ -1370,7 +1374,8 @@ void Simulator::doScriptCommands()
 					break;
 				case setDataLogDivider:
 					cout << i->strCommand << " " << i->value << endl;
-					data_division = stod(i->value);
+					// dataToFile() divides by data_division, so keep it >= 1 like the GUI box does
+					data_division = std::max(1, (int)stod(i->value));
 					break;
 				case setCvCoeffPropA:
 					coefficients = getHeatCpConstants();
