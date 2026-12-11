@@ -1,9 +1,8 @@
 #pragma once
 #include <deque>
-#define _USE_MATH_DEFINES
 #define INTEGRAL_CURVE_POINTS	10000
 
-#include <math.h>
+#include <cmath>
 #include <PeriodicalMode.h>
 #include <Settings.h>
 
@@ -38,8 +37,8 @@ protected:
 	const float fire_acc = 50.f;
 	bool fireing;
 	float parameters[2] = { 0.f, 1.f };
-	float* stepData;
-	double* derivativeTable;
+	float* stepData = nullptr;
+	double* derivativeTable = nullptr;
 	double scramTime;
 	double timeSinceScram;
 	float positionAtScram;
@@ -73,12 +72,14 @@ public:
 		}
 		double stepSize = 1. / rod_steps;
 		if (hasData) {
-			delete[] stepData, derivativeTable;
+			delete[] stepData;
+			delete[] derivativeTable;
 			hasData = false;
 		}
 		stepData = new float[rod_steps + 1];
 		derivativeTable = new double[rod_steps + 1];
 		hasData = true;
+		maxIndex = 0; // a stale index could point past the new table
 		stepData[0] = 0.;
 		stepData[rod_steps] = 1.;
 		derivativeTable[0] = 0.f;
@@ -94,7 +95,8 @@ public:
 				maxIndex = (int)i;
 			}
 		}
-		delete[] xPoints, yPoints;
+		delete[] xPoints;
+		delete[] yPoints;
 	}
 
 	size_t maxDerivative() { return (size_t)maxIndex; }
@@ -136,7 +138,7 @@ public:
 		saw = new SawTooth(SIMULATION_MODE_PERIOD_DEFAULT, SIMULATION_MODE_AMPLITUDE_DEFAULT);
 	}
 
-	~ControlRod() { delete sqw; delete sinMode; delete saw; if(hasData) delete [] stepData, derivativeTable; }
+	~ControlRod() { delete sqw; delete sinMode; delete saw; if (hasData) { delete[] stepData; delete[] derivativeTable; } }
 
 	// Sets control rod to initial state
 	void resetRod() {

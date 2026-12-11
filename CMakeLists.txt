@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 2.8.12)
+cmake_minimum_required(VERSION 3.10...3.31)
 
 project("NanoGUI")
 
@@ -73,7 +73,11 @@ set(GLFW_INSTALL OFF CACHE BOOL " " FORCE)
 set(GLFW_USE_CHDIR OFF CACHE BOOL " " FORCE)
 set(BUILD_SHARED_LIBS ${NANOGUI_BUILD_SHARED} CACHE BOOL " " FORCE)
 
+# The bundled GLFW declares cmake_minimum_required(VERSION 3.0), which CMake 4
+# rejects. Let it configure with 3.5-era policies until GLFW is updated.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw" "ext_build/glfw")
+unset(CMAKE_POLICY_VERSION_MINIMUM)
 # Two targets have now been defined: `glfw_objects`, which will be merged into
 # NanoGUI at the end, and `glfw`.  The `glfw` target is the library itself
 # (e.g., libglfw.so), but can be skipped as we do not need to link against it
@@ -85,6 +89,8 @@ set_target_properties(glfw PROPERTIES EXCLUDE_FROM_ALL 1 EXCLUDE_FROM_DEFAULT_BU
 set(WITH_WERROR OFF CACHE BOOL "Compile with '-Werror' C++ compiler flag")
 set(SKIP_PORTABILITY_TEST ON CACHE BOOL "Skip portability (32 bit) tests" FORCE)
 set(SKIP_PERFORMANCE_COMPARISON ON CACHE BOOL "Skip building performance comparison (requires boost)" FORCE)
+set(BUILD_SANDBOX OFF CACHE BOOL "Build cereal sandbox examples" FORCE)
+set(BUILD_DOC OFF CACHE BOOL "Build cereal documentation" FORCE)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/ext/cereal" "ext_build/cereal")
 
 # Python support: add NANOGUI_PYTHON flag to all targets
@@ -123,18 +129,9 @@ elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra")
 endif()
 
-if (CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|Intel)$")
-  CHECK_CXX_COMPILER_FLAG("-std=c++14" HAS_CPP14_FLAG)
-  CHECK_CXX_COMPILER_FLAG("-std=c++11" HAS_CPP11_FLAG)
-
-  if (HAS_CPP14_FLAG)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14")
-  elseif (HAS_CPP11_FLAG)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
-  else()
-    message(FATAL_ERROR "Unsupported compiler -- pybind11 requires C++11 support!")
-  endif()
-endif()
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Various optimizations for shared library release builds
 if (NANOGUI_BUILD_SHARED)
@@ -180,26 +177,6 @@ if (NANOGUI_BUILD_SHARED)
       endforeach()
     endforeach()
     message(STATUS "NanoGUI: LTO support enabled.")
-  endif()
-endif()
-
-# Always use libc++ on Clang
-if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  CHECK_CXX_COMPILER_AND_LINKER_FLAGS(HAS_LIBCPP "-stdlib=libc++" "-stdlib=libc++")
-  if (HAS_LIBCPP)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -stdlib=libc++")
-    set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -stdlib=libc++")
-    CHECK_CXX_COMPILER_AND_LINKER_FLAGS(HAS_LIBCPPABI "-stdlib=libc++" "-stdlib=libc++ -lc++abi")
-    if(HAS_LIBCPPABI)
-      set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lc++abi")
-      set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -lc++abi")
-      message(STATUS "NanoGUI: using libc++ and libc++abi.")
-    else()
-      message(STATUS "NanoGUI: using libc++.")
-    endif()
-  else()
-    message(STATUS "NanoGUI: NOT using libc++.")
   endif()
 endif()
 
@@ -271,7 +248,7 @@ add_custom_command(
   COMMAND ${CMAKE_COMMAND} ARGS ${bin2c_cmdline}
   DEPENDS ${resources}
   COMMENT "Running bin2c"
-  PRE_BUILD VERBATIM)
+  VERBATIM)
 
 # Needed to generated files
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
@@ -444,7 +421,10 @@ else()
 endif()
 
 # Build simulator
-add_executable(SimulatorGUI src/SimulatorGUI.cpp src/ScriptCommand.cpp  src/Simulator.cpp ext/nanovg/src/nanovg.c include/Icon.h include/Simulator.h include/ControlRod.h build/resource1.h build/logo_256px.ico build/SimulatorGUI1.rc include/PeriodicalMode.h include/Settings.h include/SerialClass.h src/SerialClass.cpp)
+add_executable(SimulatorGUI src/SimulatorGUI.cpp src/ScriptCommand.cpp  src/Simulator.cpp ext/nanovg/src/nanovg.c include/Icon.h include/Simulator.h include/ControlRod.h build/resource1.h include/PeriodicalMode.h include/Settings.h include/SerialClass.h src/SerialClass.cpp)
+if (WIN32)
+  target_sources(SimulatorGUI PRIVATE build/SimulatorGUI1.rc)
+endif()
 target_link_libraries(SimulatorGUI nanogui ${NANOGUI_EXTRA_LIBS})
 file(COPY resources/icons DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 if (NANOGUI_INSTALL)

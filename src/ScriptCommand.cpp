@@ -20,6 +20,7 @@ commands hashit(std::string const& strCommand) {
 	if (strCommand == "setRegulatingSteps") return setRegulatingSteps;
 	if (strCommand == "setCvCoeffPropA") return setCvCoeffPropA;
 	if (strCommand == "setCvCoeffPropB") return setCvCoeffPropB;
+	return unknownCommand;
 }
 
 

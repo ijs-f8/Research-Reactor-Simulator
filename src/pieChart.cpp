@@ -1,7 +1,7 @@
 #include <nanogui/pieChart.h>
 #include <nanogui/opengl.h>
 
-# define M_PI           3.14159265358979323846
+#include <MathConstants.h>
 
 NAMESPACE_BEGIN(nanogui)
 
@@ -26,7 +26,7 @@ void PieChart::draw(NVGcontext *ctx) {
 	for (size_t i = 7 - drawGroups; i < 7; i++) {
 		nvgBeginPath(ctx);
 		nvgMoveTo(ctx, centerX, centerY);
-		float thisArcAngle = 2.f * M_PI * (isDrawingRelative ? 0:1/*mReactor->state_vector_[i][cur] : abs(mReactor->state_vector_[i][cur] - mReactor->state_vector_[i][lastIndex])*/) / sumOfAll;
+		float thisArcAngle = 2.f * PI * (isDrawingRelative ? 0:1/*mReactor->state_vector_[i][cur] : abs(mReactor->state_vector_[i][cur] - mReactor->state_vector_[i][lastIndex])*/) / sumOfAll;
 		nvgArc(ctx, centerX, centerY, mSize.x() / 2.f, angle, angle - thisArcAngle, NVG_CCW);
 		angle -= thisArcAngle;
 		nvgClosePath(ctx);

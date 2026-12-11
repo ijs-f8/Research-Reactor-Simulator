@@ -4,6 +4,12 @@
 */
 #define NOMINMAX
 
+// Must come before Simulator.h, whose "using namespace std" makes std::byte
+// (C++17) clash with the Windows SDK's byte typedef.
+#if defined(_WIN32)
+#include <windows.h>
+#endif
+
 #include <nanogui/screen.h>
 #include <nanogui/window.h>
 #include <nanogui/layout.h>
@@ -29,9 +35,6 @@
 #include <nanogui/pieChart.h>
 #include <nanogui/controlRodDisplay.h>
 #include <nanogui/ReactivityDisplay.h>
-#if defined(_WIN32)
-#include <windows.h>
-#endif
 #include <nanogui/glutil.h>
 #include <string>
 #include <nanogui/nanogui.h>
@@ -654,7 +657,7 @@ public:
 				if (!boxConnected) tryConnectingTo(comPorts[i]);
 			}
 		}
-		catch (exception e) {
+		catch (const exception& e) {
 			std::cout << "Exception while reading COM ports!" << std::endl;
 		}
 	}
@@ -681,7 +684,7 @@ public:
 					}
 				}
 			}
-			catch (exception e) {
+			catch (const exception& e) {
 				std::cout << "Exception while reading COM ports!" << std::endl;
 			}
 			lastBoxCheck = now;
@@ -693,7 +696,7 @@ public:
 		try {
 			theBox = new Serial(port.c_str());;
 		}
-		catch (exception e) {
+		catch (const exception& e) {
 			std::cout << "Exception while astablishing connection with " << port << "!" << std::endl;
 		}
 		bool flag = false;
@@ -1173,7 +1176,7 @@ public:
 					try {
 						this->reactor->rods[i]->commandMove((size_t)change);
 					}
-					catch (exception e) {
+					catch (const exception& e) {
 						return false;
 					}
 					return true;
@@ -3246,7 +3249,7 @@ public:
 				}
 			}
 		}
-		catch (exception e) {
+		catch (const exception& e) {
 			cerr << "Index out of bounds: SimulatorGUI.draw" << "\n" << e.what() << endl;
 		}
 
@@ -3663,7 +3666,7 @@ public:
 				return pair<int, int>(minOrder, ++maxOrder);
 			}
 		}
-		catch (exception e) {
+		catch (const exception& e) {
 			cerr << "recalculatePowerExtremes(): error code " << err << endl;
 			isZero.first = true;
 			return pair<int, int>(0, 10);
